@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Store - Health Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/simple-store/">
+                <i class="fas fa-heartbeat me-2"></i>Health Hub
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/simple-cart/">
+                    <i class="fas fa-shopping-cart me-1"></i>Cart 
+                    <span class="badge bg-danger" id="cartCount">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <h2 class="mb-4"><i class="fas fa-pills me-2"></i>Medicine Store</h2>
+        
+        <div class="row" id="medicineGrid">
+            <!-- Medicines will be loaded here -->
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // Sample medicines data
+        const medicines = [
+            { id: 1, name: 'Paracetamol 500mg', price: 25, description: 'Pain reliever and fever reducer', category: 'Pain Relief' },
+            { id: 2, name: 'Amoxicillin 250mg', price: 150, description: 'Antibiotic for bacterial infections', category: 'Antibiotics' },
+            { id: 3, name: 'Cetirizine 10mg', price: 45, description: 'Antihistamine for allergies', category: 'Allergy' },
+            { id: 4, name: 'Omeprazole 20mg', price: 80, description: 'Reduces stomach acid', category: 'Digestive' },
+            { id: 5, name: 'Vitamin D3 1000IU', price: 120, description: 'Vitamin D supplement', category: 'Vitamins' },
+            { id: 6, name: 'Ibuprofen 400mg', price: 35, description: 'Anti-inflammatory pain reliever', category: 'Pain Relief' },
+            { id: 7, name: 'Aspirin 75mg', price: 20, description: 'Blood thinner and pain reliever', category: 'Cardiovascular' },
+            { id: 8, name: 'Cough Syrup', price: 95, description: 'Relief from cough and cold', category: 'Respiratory' }
+        ];
+
+        // Load cart from localStorage
+        function getCart() {
+            return JSON.parse(localStorage.getItem('cart') || '[]');
+        }
+
+        // Save cart to localStorage
+        function saveCart(cart) {
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+        }
+
+        // Update cart count badge
+        function updateCartCount() {
+            const cart = getCart();
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartCount').textContent = count;
+        }
+
+        // Add to cart
+        function addToCart(medicine) {
+            const cart = getCart();
+            const existing = cart.find(item => item.id === medicine.id);
+            
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ ...medicine, quantity: 1 });
+            }
+            
+            saveCart(cart);
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'Added to Cart!',
+                text: `${medicine.name} has been added to your cart`,
+                timer: 1500,
+                showConfirmButton: false
+            });
+        }
+
+        // Display medicines
+        function displayMedicines() {
+            const grid = document.getElementById('medicineGrid');
+            grid.innerHTML = medicines.map(med => `
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">${med.name}</h5>
+                            <p class="text-muted small">${med.category}</p>
+                            <p class="card-text">${med.description}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h4 class="text-primary mb-0">₹${med.price}</h4>
+                                <button class="btn btn-primary" onclick='addToCart(${JSON.stringify(med)})'>
+                                    <i class="fas fa-cart-plus me-1"></i>Add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Initialize
+        displayMedicines();
+        updateCartCount();
+    </script>
+</body>
+</html>

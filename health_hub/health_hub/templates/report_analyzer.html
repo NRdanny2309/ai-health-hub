@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h2>AI Medical Report Analyzer</h2>
+                <p class="mb-0 text-muted">Upload your medical reports for AI-powered analysis</p>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="report" class="form-label">Upload Medical Report:</label>
+                        <input type="file" class="form-control" id="report" name="report" 
+                               accept=".pdf,.jpg,.jpeg,.png,.tiff,.bmp,.doc,.docx" required>
+                        <div class="form-text">
+                            Supported formats: PDF, JPG, PNG, TIFF, BMP, DOC, DOCX (Max size: 10MB)
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-upload"></i> Analyze Report
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        {% if analysis %}
+        <div class="card mt-4">
+            <div class="card-header bg-info text-white">
+                <h4>Analysis Results for: {{ report_name }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <strong>⚠️ Important:</strong> This analysis is for informational purposes only. Please consult your healthcare provider for professional medical advice.
+                </div>
+                
+                {% if analysis.urgency_level == 'HIGH' %}
+                <div class="alert alert-danger">
+                    <strong>🚨 HIGH URGENCY:</strong> Please consult your healthcare provider immediately!
+                </div>
+                {% elif analysis.urgency_level == 'MODERATE' %}
+                <div class="alert alert-warning">
+                    <strong>⚠️ MODERATE:</strong> Some findings may require follow-up with your healthcare provider.
+                </div>
+                {% endif %}
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <h5>Report Information</h5>
+                        <ul class="list-group">
+                            <li class="list-group-item"><strong>Type:</strong> {{ analysis.report_type }}</li>
+                            <li class="list-group-item">
+                                <strong>Urgency:</strong> 
+                                <span class="badge bg-{% if analysis.urgency_level == 'HIGH' %}danger{% elif analysis.urgency_level == 'MODERATE' %}warning{% else %}success{% endif %}">
+                                    {{ analysis.urgency_level }}
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    {% if analysis.findings %}
+                    <div class="col-md-6 mb-3">
+                        <h5>Key Findings</h5>
+                        <ul class="list-group">
+                            {% for finding in analysis.findings %}
+                            <li class="list-group-item">{{ finding }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                {% if analysis.abnormal_values %}
+                <div class="mb-3">
+                    <h5>Abnormal Values</h5>
+                    <div class="alert alert-warning">
+                        <ul class="mb-0">
+                            {% for value in analysis.abnormal_values %}
+                            <li>{{ value }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if analysis.recommendations %}
+                <div class="mb-3">
+                    <h5>Recommendations</h5>
+                    <ul class="list-group">
+                        {% for rec in analysis.recommendations %}
+                        <li class="list-group-item">{{ rec }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                
+                {% if analysis.extracted_text %}
+                <div class="mb-3">
+                    <h5>Extracted Text (Preview)</h5>
+                    <div class="card">
+                        <div class="card-body">
+                            <small class="text-muted">{{ analysis.extracted_text }}</small>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        {% if user.is_authenticated and recent_reports %}
+        <div class="card">
+            <div class="card-header">
+                <h5>Your Recent Reports</h5>
+            </div>
+            <div class="card-body">
+                {% for report in recent_reports %}
+                <div class="mb-3 p-2 border-bottom">
+                    <small class="text-muted">{{ report.created_at|date:"M d, Y H:i" }}</small>
+                    <p class="mb-1"><strong>File:</strong> {{ report.file.name|truncatechars:30 }}</p>
+                    <small class="text-muted">{{ report.analysis|truncatechars:100 }}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% elif not user.is_authenticated %}
+        <div class="card">
+            <div class="card-header">
+                <h5>Save Your Reports</h5>
+            </div>
+            <div class="card-body">
+                <p>Login to save your report analyses and track your health records over time.</p>
+                <a href="{% url 'login' %}" class="btn btn-outline-primary">Login</a>
+                <a href="{% url 'register' %}" class="btn btn-outline-secondary">Register</a>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Supported Report Types</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li>✓ Blood Test Results</li>
+                    <li>✓ X-Ray Reports</li>
+                    <li>✓ CT/MRI Scans</li>
+                    <li>✓ Lab Reports</li>
+                    <li>✓ ECG/EKG Results</li>
+                    <li>✓ General Medical Reports</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Privacy & Security</h5>
+            </div>
+            <div class="card-body">
+                <small class="text-muted">
+                    Your medical reports are processed securely and stored with encryption. 
+                    We never share your personal health information.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

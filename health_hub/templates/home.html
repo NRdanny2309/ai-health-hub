@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="jumbotron bg-primary text-white text-center py-5 mb-5 rounded">
+    <div class="container">
+        <h1 class="display-4">Welcome to AI-Assisted Health Hub</h1>
+        <p class="lead">Your comprehensive healthcare companion powered by artificial intelligence</p>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'register' %}" class="btn btn-light btn-lg me-2">Get Started</a>
+        <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg">Login</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-stethoscope fa-3x text-primary mb-3"></i>
+                <h4>AI Symptom Checker</h4>
+                <p class="card-text">Describe your symptoms and get AI-powered preliminary health assessments with recommendations.</p>
+                <a href="{% url 'symptom_checker' %}" class="btn btn-primary">Check Symptoms</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-file-medical fa-3x text-success mb-3"></i>
+                <h4>Report Analyzer</h4>
+                <p class="card-text">Upload your medical reports for AI analysis and get insights about your health data.</p>
+                <a href="{% url 'report_analyzer' %}" class="btn btn-success">Analyze Reports</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-pills fa-3x text-info mb-3"></i>
+                <h4>Medicine Store</h4>
+                <p class="card-text">Browse and order medicines online with secure payment and fast delivery.</p>
+                <a href="{% url 'medicine_store' %}" class="btn btn-info">Shop Medicines</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-6">
+        <div class="card border-0">
+            <div class="card-body">
+                <h3><i class="fas fa-shield-alt text-success"></i> Secure & Private</h3>
+                <p>Your health data is encrypted and protected. We never share your personal information.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card border-0">
+            <div class="card-body">
+                <h3><i class="fas fa-robot text-primary"></i> AI-Powered</h3>
+                <p>Advanced artificial intelligence helps analyze symptoms and medical reports for better health insights.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-md-6">
+        <div class="card border-0">
+            <div class="card-body">
+                <h3><i class="fas fa-clock text-warning"></i> 24/7 Available</h3>
+                <p>Access health tools and order medicines anytime, anywhere with our online platform.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card border-0">
+            <div class="card-body">
+                <h3><i class="fas fa-user-md text-info"></i> Professional Support</h3>
+                <p>Our AI recommendations complement professional medical care - always consult healthcare providers.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user.is_authenticated %}
+<div class="alert alert-info mt-4">
+    <h5><i class="fas fa-user-circle"></i> Welcome back, {{ user.first_name|default:user.username }}!</h5>
+    <p class="mb-0">Ready to continue your health journey? Choose a tool above to get started.</p>
+</div>
+{% else %}
+<div class="alert alert-primary mt-4">
+    <h5><i class="fas fa-info-circle"></i> New to Health Hub?</h5>
+    <p class="mb-0">Create an account to save your health data, track symptoms, and manage your medicine orders. <a href="{% url 'register' %}" class="alert-link">Register now</a></p>
+</div>
+{% endif %}
+{% endblock %}

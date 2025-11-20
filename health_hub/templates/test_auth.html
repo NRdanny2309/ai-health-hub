@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication Test Page</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-lg mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h2 class="mb-0"><i class="fas fa-vial me-2"></i>Authentication System Test</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <h5><i class="fas fa-info-circle me-2"></i>Test Instructions</h5>
+                            <p class="mb-0">Click the buttons below to test each authentication feature.</p>
+                        </div>
+
+                        <div class="row g-3">
+                            <!-- Login Test -->
+                            <div class="col-md-6">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title"><i class="fas fa-sign-in-alt text-primary me-2"></i>Login Page</h5>
+                                        <p class="card-text">Test the login functionality with demo credentials.</p>
+                                        <div class="bg-light p-3 rounded mb-3">
+                                            <strong>Demo Credentials:</strong><br>
+                                            Username: <code>demo</code><br>
+                                            Password: <code>demo1234</code>
+                                        </div>
+                                        <a href="/auth/login/" class="btn btn-primary w-100" target="_blank">
+                                            <i class="fas fa-sign-in-alt me-2"></i>Test Login
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Register Test -->
+                            <div class="col-md-6">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title"><i class="fas fa-user-plus text-success me-2"></i>Register Page</h5>
+                                        <p class="card-text">Test the registration form with a new account.</p>
+                                        <div class="bg-light p-3 rounded mb-3">
+                                            <strong>Requirements:</strong><br>
+                                            • Unique username<br>
+                                            • Valid email<br>
+                                            • Password (8+ chars)
+                                        </div>
+                                        <a href="/auth/register/" class="btn btn-success w-100" target="_blank">
+                                            <i class="fas fa-user-plus me-2"></i>Test Register
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Logout Test -->
+                            <div class="col-md-6">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title"><i class="fas fa-sign-out-alt text-danger me-2"></i>Logout</h5>
+                                        <p class="card-text">Test logout functionality (must be logged in first).</p>
+                                        <div class="bg-light p-3 rounded mb-3">
+                                            <strong>Note:</strong><br>
+                                            Login first, then test logout.
+                                        </div>
+                                        <a href="/auth/logout/" class="btn btn-danger w-100">
+                                            <i class="fas fa-sign-out-alt me-2"></i>Test Logout
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Home Page -->
+                            <div class="col-md-6">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title"><i class="fas fa-home text-info me-2"></i>Home Page</h5>
+                                        <p class="card-text">Return to the main Health Hub homepage.</p>
+                                        <div class="bg-light p-3 rounded mb-3">
+                                            <strong>Features:</strong><br>
+                                            Check login status and navigation.
+                                        </div>
+                                        <a href="/" class="btn btn-info w-100">
+                                            <i class="fas fa-home me-2"></i>Go to Home
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Test Checklist -->
+                        <div class="card mt-4 border-success">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0"><i class="fas fa-clipboard-check me-2"></i>Test Checklist</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="check1">
+                                    <label class="form-check-label" for="check1">
+                                        Login page loads without errors
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="check2">
+                                    <label class="form-check-label" for="check2">
+                                        Can login with demo credentials (demo / demo1234)
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="check3">
+                                    <label class="form-check-label" for="check3">
+                                        Register page loads without errors
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="check4">
+                                    <label class="form-check-label" for="check4">
+                                        Can create a new account
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="check5">
+                                    <label class="form-check-label" for="check5">
+                                        Logout works correctly
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="check6">
+                                    <label class="form-check-label" for="check6">
+                                        Error messages display properly
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="check7">
+                                    <label class="form-check-label" for="check7">
+                                        Success messages display properly
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

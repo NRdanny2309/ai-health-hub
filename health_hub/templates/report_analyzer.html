@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+<div class="row">
+    <div class="col-md-8">
+        <div class="card card-modern">
+            <div class="card-header card-header-modern">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2><i class="fas fa-file-medical me-2"></i> AI Medical Report Analyzer</h2>
+                        <p class="mb-0">Advanced OCR and AI-powered medical report analysis</p>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge badge-success-modern">OCR Enabled</span>
+                        <span class="badge badge-info-modern">AI Analysis</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="report" class="form-label">Upload Medical Report:</label>
+                        <input type="file" class="form-control" id="report" name="report" 
+                               accept=".pdf,.jpg,.jpeg,.png,.tiff,.bmp,.doc,.docx" required>
+                        <div class="form-text">
+                            Supported formats: PDF, JPG, PNG, TIFF, BMP, DOC, DOCX (Max size: 10MB)
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary-modern btn-lg">
+                        <i class="fas fa-upload me-2"></i> Analyze Report
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        {% if analysis %}
+        <div class="card card-modern mt-4 animate__animated animate__fadeIn">
+            <div class="card-header card-header-success">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0"><i class="fas fa-chart-line me-2"></i> Analysis Results for: {{ report_name }}</h4>
+                    <span class="badge badge-modern" style="background: white; color: #10b981;">
+                        <i class="fas fa-robot"></i> AI Processed
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="alert-modern alert-warning-modern">
+                    <strong>⚠️ Important:</strong> This analysis is for informational purposes only. Please consult your healthcare provider for professional medical advice.
+                </div>
+                
+                {% if analysis.urgency_level == 'HIGH' %}
+                <div class="alert alert-danger">
+                    <strong>🚨 HIGH URGENCY:</strong> Please consult your healthcare provider immediately!
+                </div>
+                {% elif analysis.urgency_level == 'MODERATE' %}
+                <div class="alert alert-warning">
+                    <strong>⚠️ MODERATE:</strong> Some findings may require follow-up with your healthcare provider.
+                </div>
+                {% endif %}
+                
+                <!-- IMPRESSION AND RECOMMENDATIONS AT THE TOP -->
+                {% if analysis.impression %}
+                <div class="card mb-4 border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-clipboard-check"></i> Medical Impression</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-0 fs-5">{{ analysis.impression }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if analysis.recommendations %}
+                <div class="card mb-4 border-success">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Recommendations</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            {% for rec in analysis.recommendations %}
+                            <li class="list-group-item border-0 px-0">
+                                <i class="fas fa-check-circle text-success me-2"></i>{{ rec }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- DETAILED REPORT INFORMATION -->
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <h5>Report Information</h5>
+                        <ul class="list-group">
+                            <li class="list-group-item"><strong>File:</strong> {{ analysis.file_name|default:"Unknown" }}</li>
+                            <li class="list-group-item"><strong>Type:</strong> {{ analysis.report_type }}</li>
+                            <li class="list-group-item"><strong>Format:</strong> {{ analysis.file_type|default:"Unknown" }}</li>
+                            <li class="list-group-item">
+                                <strong>Urgency:</strong> 
+                                <span class="badge bg-{% if analysis.urgency_level == 'HIGH' %}danger{% elif analysis.urgency_level == 'MODERATE' %}warning{% else %}success{% endif %}">
+                                    {{ analysis.urgency_level }}
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    {% if analysis.findings %}
+                    <div class="col-md-6 mb-3">
+                        <h5>Additional Findings</h5>
+                        <ul class="list-group">
+                            {% for finding in analysis.findings %}
+                            <li class="list-group-item">{{ finding }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                {% if analysis.abnormal_values %}
+                <div class="mb-3">
+                    <h5><i class="fas fa-exclamation-triangle text-warning"></i> Abnormal Values</h5>
+                    <div class="alert alert-warning">
+                        <ul class="mb-0">
+                            {% for value in analysis.abnormal_values %}
+                            <li>{{ value }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if analysis.extracted_text %}
+                <div class="mb-3">
+                    <h5><i class="fas fa-file-alt"></i> Processed Report Content</h5>
+                    <div class="card">
+                        <div class="card-header bg-light d-flex justify-content-between">
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle"></i> Report processed using AI analysis engine
+                            </small>
+                            <small class="text-muted">
+                                Status: <span class="badge bg-{% if analysis.processing_status == 'SUCCESS' %}success{% else %}danger{% endif %}">
+                                    {{ analysis.processing_status|default:"UNKNOWN" }}
+                                </span>
+                            </small>
+                        </div>
+                        <div class="card-body">
+                            <pre class="mb-0" style="white-space: pre-wrap; font-size: 0.9rem; max-height: 400px; overflow-y: auto;">{{ analysis.extracted_text }}</pre>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Analysis Details (Collapsible) -->
+                <div class="mt-3">
+                    <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#reportAnalysisDetails">
+                        <i class="fas fa-info-circle"></i> View Analysis Details
+                    </button>
+                    <div class="collapse mt-2" id="reportAnalysisDetails">
+                        <div class="card card-body bg-light">
+                            <small>
+                                <strong>File Name:</strong> {{ analysis.file_name|default:"Unknown" }}<br>
+                                <strong>File Type:</strong> {{ analysis.file_type|default:"Unknown" }}<br>
+                                <strong>OCR Method:</strong> {{ analysis.ocr_method|default:"Text Analysis" }}<br>
+                                <strong>Processing Method:</strong> Image preprocessing + Text extraction<br>
+                                <strong>Analysis Type:</strong> Medical value detection + Pattern matching<br>
+                                <strong>Indian Lab Support:</strong> Reference ranges for Indian medical labs<br>
+                                <strong>Text Length:</strong> {{ analysis.extracted_text|length }} characters
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        {% if user.is_authenticated and recent_reports %}
+        <div class="card card-modern">
+            <div class="card-header-modern" style="background: var(--gradient-success);">
+                <h5 class="mb-0">Your Recent Reports</h5>
+            </div>
+            <div class="card-body">
+                {% for report in recent_reports %}
+                <div class="mb-3 p-2 border-bottom">
+                    <small class="text-muted">{{ report.created_at|date:"M d, Y H:i" }}</small>
+                    <p class="mb-1"><strong>File:</strong> {{ report.file.name|truncatechars:30 }}</p>
+                    <small class="text-muted">{{ report.analysis|truncatechars:100 }}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% elif not user.is_authenticated %}
+        <div class="card card-modern">
+            <div class="card-header-modern" style="background: var(--gradient-success);">
+                <h5 class="mb-0">Save Your Reports</h5>
+            </div>
+            <div class="card-body">
+                <p>Login to save your report analyses and track your health records over time.</p>
+                <a href="{% url 'login' %}" class="btn btn-outline-primary">Login</a>
+                <a href="{% url 'register' %}" class="btn btn-outline-secondary">Register</a>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="card card-modern mt-3">
+            <div class="card-header-modern" style="background: var(--gradient-primary);">
+                <h5 class="mb-0"><i class="fas fa-eye me-2"></i> OCR Features</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success"></i> Advanced OCR Technology</li>
+                    <li><i class="fas fa-check text-success"></i> Image Preprocessing</li>
+                    <li><i class="fas fa-check text-success"></i> Text Extraction</li>
+                    <li><i class="fas fa-check text-success"></i> Medical Value Detection</li>
+                    <li><i class="fas fa-check text-success"></i> Abnormal Value Flagging</li>
+                </ul>
+                <small class="text-muted">
+                    Our OCR system can extract text from scanned reports and images with high accuracy.
+                </small>
+            </div>
+        </div>
+        
+        <div class="card card-modern mt-3">
+            <div class="card-header-modern" style="background: var(--gradient-primary);">
+                <h5 class="mb-0">Supported Report Types</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li>✓ Blood Test Results</li>
+                    <li>✓ X-Ray Reports</li>
+                    <li>✓ CT/MRI Scans</li>
+                    <li>✓ Lab Reports</li>
+                    <li>✓ ECG/EKG Results</li>
+                    <li>✓ General Medical Reports</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card card-modern mt-3">
+            <div class="card-header-modern" style="background: var(--gradient-secondary);">
+                <h5 class="mb-0">Privacy & Security</h5>
+            </div>
+            <div class="card-body">
+                <small class="text-muted">
+                    Your medical reports are processed securely and stored with encryption. 
+                    We never share your personal health information.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

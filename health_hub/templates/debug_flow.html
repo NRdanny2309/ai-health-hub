@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Flow</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <h2>Debug Flow Status</h2>
+        
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5>Current State:</h5>
+                <table class="table">
+                    <tr>
+                        <td><strong>Logged In:</strong></td>
+                        <td id="loginStatus">Checking...</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Username:</strong></td>
+                        <td id="username">N/A</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Return URL:</strong></td>
+                        <td id="returnUrl">N/A</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cart Items:</strong></td>
+                        <td id="cartItems">0</td>
+                    </tr>
+                </table>
+                
+                <hr>
+                
+                <h5>Actions:</h5>
+                <button class="btn btn-success" onclick="simulateLogin()">Simulate Login</button>
+                <button class="btn btn-primary" onclick="goToCheckout()">Go to Checkout</button>
+                <button class="btn btn-warning" onclick="addTestItem()">Add Test Item to Cart</button>
+                <button class="btn btn-danger" onclick="clearAll()">Clear All</button>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5>Quick Links:</h5>
+                <a href="/medicine-store/" class="btn btn-outline-primary">Medicine Store</a>
+                <a href="/auth/login/" class="btn btn-outline-secondary">Login Page</a>
+                <a href="/medicine-store/checkout/" class="btn btn-outline-success">Checkout Page</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function updateStatus() {
+            const isLoggedIn = localStorage.getItem('healthhub_logged_in') === 'true';
+            const username = localStorage.getItem('healthhub_username') || 'N/A';
+            const returnUrl = sessionStorage.getItem('healthhub_return_url') || 'N/A';
+            const cart = JSON.parse(localStorage.getItem('healthhub_cart') || '[]');
+            
+            document.getElementById('loginStatus').textContent = isLoggedIn ? 'YES ✓' : 'NO ✗';
+            document.getElementById('loginStatus').className = isLoggedIn ? 'text-success' : 'text-danger';
+            document.getElementById('username').textContent = username;
+            document.getElementById('returnUrl').textContent = returnUrl;
+            document.getElementById('cartItems').textContent = cart.length;
+        }
+
+        function simulateLogin() {
+            localStorage.setItem('healthhub_logged_in', 'true');
+            localStorage.setItem('healthhub_username', 'TestUser');
+            Swal.fire({
+                icon: 'success',
+                title: 'Login Simulated',
+                timer: 1000,
+                showConfirmButton: false
+            });
+            updateStatus();
+        }
+
+        function goToCheckout() {
+            window.location.href = '/medicine-store/checkout/';
+        }
+
+        function addTestItem() {
+            const cart = JSON.parse(localStorage.getItem('healthhub_cart') || '[]');
+            cart.push({
+                id: 'test-' + Date.now(),
+                name: 'Test Medicine',
+                price: 100,
+                quantity: 1
+            });
+            localStorage.setItem('healthhub_cart', JSON.stringify(cart));
+            Swal.fire({
+                icon: 'success',
+                title: 'Test Item Added',
+                timer: 1000,
+                showConfirmButton: false
+            });
+            updateStatus();
+        }
+
+        function clearAll() {
+            localStorage.clear();
+            sessionStorage.clear();
+            Swal.fire({
+                icon: 'info',
+                title: 'All Cleared',
+                timer: 1000,
+                showConfirmButton: false
+            });
+            updateStatus();
+        }
+
+        // Initialize
+        updateStatus();
+        setInterval(updateStatus, 2000); // Update every 2 seconds
+    </script>
+</body>
+</html>

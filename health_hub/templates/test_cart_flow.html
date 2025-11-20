@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Cart Flow</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <h2>Test Cart Login Flow</h2>
+        
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5>Current State:</h5>
+                <p>Logged In: <span id="loginStatus">Checking...</span></p>
+                <p>Username: <span id="usernameDisplay">N/A</span></p>
+                <p>Return URL: <span id="returnUrlDisplay">N/A</span></p>
+                
+                <hr>
+                
+                <button class="btn btn-primary" onclick="testCartClick()">Test Cart Button Click</button>
+                <button class="btn btn-success" onclick="testLogin()">Simulate Login</button>
+                <button class="btn btn-danger" onclick="clearStorage()">Clear Storage</button>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5>Console Log:</h5>
+                <pre id="consoleLog" style="background: #f5f5f5; padding: 10px; max-height: 300px; overflow-y: auto;"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function log(message) {
+            const consoleLog = document.getElementById('consoleLog');
+            const timestamp = new Date().toLocaleTimeString();
+            consoleLog.textContent += `[${timestamp}] ${message}\n`;
+            consoleLog.scrollTop = consoleLog.scrollHeight;
+        }
+
+        function updateStatus() {
+            const isLoggedIn = localStorage.getItem('healthhub_logged_in') === 'true';
+            const username = localStorage.getItem('healthhub_username') || 'N/A';
+            const returnUrl = sessionStorage.getItem('healthhub_return_url') || 'N/A';
+            
+            document.getElementById('loginStatus').textContent = isLoggedIn ? 'Yes' : 'No';
+            document.getElementById('usernameDisplay').textContent = username;
+            document.getElementById('returnUrlDisplay').textContent = returnUrl;
+            
+            log(`Status updated - Logged in: ${isLoggedIn}, Username: ${username}`);
+        }
+
+        function testCartClick() {
+            log('Cart button clicked');
+            const isLoggedIn = localStorage.getItem('healthhub_logged_in') === 'true';
+            
+            if (!isLoggedIn) {
+                log('User not logged in - storing return URL');
+                sessionStorage.setItem('healthhub_return_url', '/cart/');
+                log('Would redirect to login page');
+                
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Not Logged In',
+                    text: 'You would be redirected to login page',
+                    confirmButtonText: 'OK'
+                });
+            } else {
+                log('User is logged in - would go to cart');
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Logged In',
+                    text: 'You would go to cart page',
+                    confirmButtonText: 'OK'
+                });
+            }
+            
+            updateStatus();
+        }
+
+        function testLogin() {
+            log('Simulating login...');
+            localStorage.setItem('healthhub_logged_in', 'true');
+            localStorage.setItem('healthhub_username', 'TestUser');
+            
+            const returnUrl = sessionStorage.getItem('healthhub_return_url');
+            const redirectUrl = returnUrl || '/medicine-store/';
+            
+            log(`Login successful - would redirect to: ${redirectUrl}`);
+            
+            sessionStorage.removeItem('healthhub_return_url');
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'Login Successful!',
+                text: `Would redirect to: ${redirectUrl}`,
+                timer: 2000,
+                timerProgressBar: true
+            });
+            
+            updateStatus();
+        }
+
+        function clearStorage() {
+            log('Clearing all storage...');
+            localStorage.removeItem('healthhub_logged_in');
+            localStorage.removeItem('healthhub_username');
+            sessionStorage.removeItem('healthhub_return_url');
+            
+            Swal.fire({
+                icon: 'info',
+                title: 'Storage Cleared',
+                text: 'All login data has been cleared',
+                timer: 1500
+            });
+            
+            updateStatus();
+        }
+
+        // Initialize
+        updateStatus();
+        log('Test page loaded');
+    </script>
+</body>
+</html>

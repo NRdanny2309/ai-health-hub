@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h2>AI Symptom Checker</h2>
+                <p class="mb-0 text-muted">Describe your symptoms for preliminary analysis</p>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="symptoms" class="form-label">Describe your symptoms:</label>
+                        <textarea name="symptoms" id="symptoms" class="form-control" rows="4" 
+                                placeholder="Example: I have a fever, headache, and sore throat..." 
+                                required>{{ symptoms }}</textarea>
+                        <div class="form-text">Be as specific as possible about your symptoms, duration, and severity.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Analyze Symptoms
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        {% if result %}
+        <div class="card mt-4">
+            <div class="card-header bg-info text-white">
+                <h4>Analysis Result</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <strong>⚠️ Important:</strong> This is not a medical diagnosis. Please consult a healthcare professional for proper evaluation.
+                </div>
+                
+                {% if analysis.severity == 'high' %}
+                <div class="alert alert-danger">
+                    <strong>🚨 HIGH SEVERITY:</strong> Please seek immediate medical attention!
+                </div>
+                {% endif %}
+                
+                <div class="row">
+                    {% if analysis.detected_symptoms %}
+                    <div class="col-md-6 mb-3">
+                        <h5>Detected Symptoms:</h5>
+                        <ul class="list-group">
+                            {% for symptom in analysis.detected_symptoms %}
+                            <li class="list-group-item">{{ symptom|title }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    
+                    {% if analysis.possible_conditions %}
+                    <div class="col-md-6 mb-3">
+                        <h5>Possible Conditions:</h5>
+                        <ul class="list-group">
+                            {% for condition in analysis.possible_conditions %}
+                            <li class="list-group-item">{{ condition|title }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                {% if analysis.recommendations %}
+                <div class="mt-3">
+                    <h5>Recommendations:</h5>
+                    <ul class="list-group">
+                        {% for rec in analysis.recommendations %}
+                        <li class="list-group-item">{{ rec }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                
+                <div class="mt-3">
+                    <span class="badge bg-{% if analysis.severity == 'high' %}danger{% elif analysis.severity == 'moderate' %}warning{% else %}success{% endif %} fs-6">
+                        Severity: {{ analysis.severity|upper }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        {% if user.is_authenticated and recent_logs %}
+        <div class="card">
+            <div class="card-header">
+                <h5>Your Recent Analyses</h5>
+            </div>
+            <div class="card-body">
+                {% for log in recent_logs %}
+                <div class="mb-3 p-2 border-bottom">
+                    <small class="text-muted">{{ log.created_at|date:"M d, Y H:i" }}</small>
+                    <p class="mb-1"><strong>Symptoms:</strong> {{ log.symptoms|truncatechars:50 }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% elif not user.is_authenticated %}
+        <div class="card">
+            <div class="card-header">
+                <h5>Save Your History</h5>
+            </div>
+            <div class="card-body">
+                <p>Login to save your symptom analyses and track your health over time.</p>
+                <a href="{% url 'login' %}" class="btn btn-outline-primary">Login</a>
+                <a href="{% url 'register' %}" class="btn btn-outline-secondary">Register</a>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Emergency Contacts</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Emergency:</strong> 911</p>
+                <p><strong>Poison Control:</strong> 1-800-222-1222</p>
+                <p><strong>Mental Health Crisis:</strong> 988</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

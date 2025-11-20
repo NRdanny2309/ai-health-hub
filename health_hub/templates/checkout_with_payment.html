@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Checkout</h3>
+            </div>
+            <div class="card-body">
+                <form id="checkoutForm" method="post">
+                    {% csrf_token %}
+                    
+                    <!-- Shipping Address -->
+                    <div class="mb-4">
+                        <h5><i class="fas fa-shipping-fast me-2"></i>Shipping Address</h5>
+                        <div class="mb-3">
+                            <label for="shipping_address" class="form-label">Full Address *</label>
+                            <textarea name="shipping_address" id="shipping_address" class="form-control" 
+                                    rows="3" required placeholder="Enter your complete shipping address..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Method -->
+                    <div class="mb-4">
+                        <h5><i class="fas fa-credit-card me-2"></i>Payment Method</h5>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="payment_method" 
+                                   id="card" value="card" checked>
+                            <label class="form-check-label" for="card">
+                                <i class="fas fa-credit-card text-primary"></i> Credit/Debit Card
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="payment_method" 
+                                   id="upi" value="upi">
+                            <label class="form-check-label" for="upi">
+                                <i class="fas fa-mobile-alt text-success"></i> UPI
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="payment_method" 
+                                   id="netbanking" value="netbanking">
+                            <label class="form-check-label" for="netbanking">
+                                <i class="fas fa-university text-info"></i> Net Banking
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Card Details (shown when card is selected) -->
+                    <div id="cardDetails" class="mb-4">
+                        <h6>Card Details</h6>
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="card_number" class="form-label">Card Number *</label>
+                                <input type="text" class="form-control" id="card_number" 
+                                       placeholder="1234 5678 9012 3456" maxlength="19" 
+                                       pattern="[0-9\s]+" required>
+                                <small class="text-muted">
+                                    💡 Tip: Use even last digit for success (e.g., 1234), odd for failure (e.g., 1235)
+                                </small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="card_expiry" class="form-label">Expiry (MM/YY) *</label>
+                                <input type="text" class="form-control" id="card_expiry" 
+                                       placeholder="12/25" maxlength="5" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="card_cvv" class="form-label">CVV *</label>
+                                <input type="text" class="form-control" id="card_cvv" 
+                                       placeholder="123" maxlength="3" pattern="[0-9]{3}" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Terms -->
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="terms" required>
+                        <label class="form-check-label" for="terms">
+                            I agree to the <a href="#" target="_blank">Terms and Conditions</a>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success btn-lg w-100" id="placeOrderBtn">
+                        <i class="fas fa-lock me-2"></i>Place Order & Pay ₹{{ total|add:50 }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Order Summary</h5>
+            </div>
+            <div class="card-body">
+                {% for item in cart_items %}
+                <div class="d-flex justify-content-between mb-2">
+                    <span>{{ item.medicine.name }} x{{ item.quantity }}</span>
+                    <span>₹{{ item.total_price }}</span>
+                </div>
+                {% endfor %}
+                <hr>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Subtotal:</span>
+                    <span>₹{{ total }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Shipping:</span>
+                    <span>₹50.00</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <strong>Total:</strong>
+                    <strong class="text-success fs-4">₹{{ total|add:50 }}</strong>
+                </div>
+            </div>
+        </div>
+        
+        <div class="alert alert-info">
+            <small>
+                <i class="fas fa-shield-alt"></i> 
+                <strong>Secure Payment</strong><br>
+                Your payment information is encrypted and secure.
+            </small>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Processing Modal -->
+<div class="modal fade" id="paymentModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-5">
+                <div id="processingView">
+                    <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <h5>Processing Payment...</h5>
+                    <p class="text-muted">Please wait while we process your payment</p>
+                </div>
+                
+                <div id="successView" style="display: none;">
+                    <i class="fas fa-check-circle text-success mb-3" style="font-size: 4rem;"></i>
+                    <h4 class="text-success">Payment Successful!</h4>
+                    <p class="mb-3">Transaction ID: <strong id="txnId"></strong></p>
+                    <p class="text-muted">Redirecting to order confirmation...</p>
+                </div>
+                
+                <div id="failureView" style="display: none;">
+                    <i class="fas fa-times-circle text-danger mb-3" style="font-size: 4rem;"></i>
+                    <h4 class="text-danger">Payment Failed</h4>
+                    <p id="errorMessage" class="text-muted mb-3"></p>
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Try Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('checkoutForm');
+    const cardDetails = document.getElementById('cardDetails');
+    const paymentMethodInputs = document.querySelectorAll('input[name="payment_method"]');
+    const paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
+    
+    // Show/hide card details based on payment method
+    paymentMethodInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            cardDetails.style.display = this.value === 'card' ? 'block' : 'none';
+            
+            // Update required attribute
+            const cardInputs = cardDetails.querySelectorAll('input');
+            cardInputs.forEach(inp => {
+                inp.required = this.value === 'card';
+            });
+        });
+    });
+    
+    // Handle form submission
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(form);
+        const shippingAddress = formData.get('shipping_address');
+        const paymentMethod = formData.get('payment_method');
+        
+        if (!shippingAddress) {
+            alert('Please enter shipping address');
+            return;
+        }
+        
+        // Show processing modal
+        paymentModal.show();
+        document.getElementById('processingView').style.display = 'block';
+        document.getElementById('successView').style.display = 'none';
+        document.getElementById('failureView').style.display = 'none';
+        
+        try {
+            // First, create the order
+            const orderResponse = await fetch('{% url "checkout" %}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': formData.get('csrfmiddlewaretoken'),
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams(formData)
+            });
+            
+            if (!orderResponse.ok) {
+                throw new Error('Failed to create order');
+            }
+            
+            // Extract order ID from redirect or response
+            const orderUrl = orderResponse.url;
+            const orderIdMatch = orderUrl.match(/\/order\/(\d+)\//);
+            const orderId = orderIdMatch ? orderIdMatch[1] : null;
+            
+            // Process payment
+            const cardNumber = document.getElementById('card_number').value.replace(/\s/g, '');
+            const totalAmount = {{ total|add:50 }};
+            
+            const paymentResponse = await fetch('{% url "payments:mock_pay" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': formData.get('csrfmiddlewaretoken'),
+                },
+                body: JSON.stringify({
+                    amount: totalAmount,
+                    method: paymentMethod,
+                    card_number: cardNumber,
+                    order_id: orderId
+                })
+            });
+            
+            const paymentData = await paymentResponse.json();
+            
+            if (paymentData.success) {
+                // Show success
+                document.getElementById('processingView').style.display = 'none';
+                document.getElementById('successView').style.display = 'block';
+                document.getElementById('txnId').textContent = paymentData.txn_id;
+                
+                // Redirect after 2 seconds
+                setTimeout(() => {
+                    if (orderId) {
+                        window.location.href = `/store/order/${orderId}/`;
+                    } else {
+                        window.location.href = '{% url "order_history" %}';
+                    }
+                }, 2000);
+            } else {
+                // Show failure
+                document.getElementById('processingView').style.display = 'none';
+                document.getElementById('failureView').style.display = 'block';
+                document.getElementById('errorMessage').textContent = paymentData.error || 'Payment was declined';
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            document.getElementById('processingView').style.display = 'none';
+            document.getElementById('failureView').style.display = 'block';
+            document.getElementById('errorMessage').textContent = 'An error occurred. Please try again.';
+        }
+    });
+    
+    // Format card number input
+    document.getElementById('card_number').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\s/g, '');
+        let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+        e.target.value = formattedValue;
+    });
+    
+    // Format expiry input
+    document.getElementById('card_expiry').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length >= 2) {
+            value = value.slice(0, 2) + '/' + value.slice(2, 4);
+        }
+        e.target.value = value;
+    });
+});
+</script>
+{% endblock %}

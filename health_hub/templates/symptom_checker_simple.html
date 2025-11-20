@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Symptom Checker Test</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="p-5">
+    <div class="container">
+        <h1>Symptom Checker - Simple Test</h1>
+        
+        <div class="card mt-4">
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label>Enter your symptoms:</label>
+                        <textarea name="symptoms" class="form-control" rows="4" required>{{ symptoms }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Analyze Symptoms</button>
+                </form>
+            </div>
+        </div>
+
+        {% if analysis %}
+        <div class="alert alert-success mt-4">
+            <h3>✅ RESULTS FOUND!</h3>
+            <p><strong>Detected Symptoms:</strong> {{ analysis.detected_symptoms|length }}</p>
+            
+            {% if analysis.top_conditions %}
+            <h4>Top 3 Conditions:</h4>
+            <ol>
+                {% for cond in analysis.top_conditions %}
+                <li><strong>{{ cond.condition }}</strong> - {{ cond.confidence }}% confidence</li>
+                {% endfor %}
+            </ol>
+            {% endif %}
+            
+            <p><strong>Severity:</strong> {{ analysis.severity|upper }} (Score: {{ analysis.severity_score }})</p>
+            
+            {% if analysis.recommendations %}
+            <h4>Recommendations:</h4>
+            <ul>
+                {% for rec in analysis.recommendations|slice:":5" %}
+                <li>{{ rec }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="alert alert-info mt-4">
+            <p>No results yet. Enter symptoms and click Analyze.</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
